@@ -2,6 +2,8 @@ FROM ghcr.io/astral-sh/uv:0.13.6@sha256:af22a52f5eafef3d78e551599d405c02df61919d
 
 FROM node:26-bookworm-slim@sha256:bc0a2afd3b74ce12222fc8bab99271e66257f021078f5f4a5d687a77d280c1d9 AS node_source
 
+FROM duckdb/duckdb:2.0.1@sha256:bea79f93bb3af272364f74739bf14348d12cc7f998e743258c9bbbd0915b2f95 AS duckdb_source
+
 FROM ghcr.io/osgeo/gdal:ubuntu-full-3.13.1@sha256:aff1d5515aa0e9b50be34ab11d6c0c2cfabc23cdcb7a2e0bc5748101eedb3e4a
 
 ARG GIT_VERSION
@@ -15,6 +17,7 @@ ARG KART_VERSION=0.17.1
 ENV KART_ALLOW_FROM_GIT=1
 
 COPY --from=uv_source /uv /uvx /bin/
+COPY --from=duckdb_source /duckdb /bin/
 
 RUN apt-get update && apt-get install -y jq software-properties-common wget
 
@@ -49,3 +52,4 @@ RUN jq --version
 RUN git --version
 RUN uv --version
 RUN node --version
+RUN duckdb --version
